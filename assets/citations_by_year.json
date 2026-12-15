@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-07",
-  "total_citations": 2297,
+  "generated": "2026-12-15",
+  "total_citations": 2283,
   "total_works": 46,
   "h_index": 22,
   "i10_index": 32,
@@ -12,38 +12,38 @@
     },
     {
       "year": 2020,
-      "annual": 61,
-      "cumulative": 71
+      "annual": 57,
+      "cumulative": 67
     },
     {
       "year": 2021,
-      "annual": 323,
-      "cumulative": 394
+      "annual": 320,
+      "cumulative": 387
     },
     {
       "year": 2022,
-      "annual": 365,
-      "cumulative": 759
+      "annual": 353,
+      "cumulative": 740
     },
     {
       "year": 2023,
-      "annual": 424,
-      "cumulative": 1183
+      "annual": 422,
+      "cumulative": 1162
     },
     {
       "year": 2024,
-      "annual": 372,
-      "cumulative": 1555
+      "annual": 365,
+      "cumulative": 1527
     },
     {
       "year": 2025,
-      "annual": 406,
-      "cumulative": 1961
+      "annual": 410,
+      "cumulative": 1937
     },
     {
       "year": 2026,
-      "annual": 336,
-      "cumulative": 2297
+      "annual": 344,
+      "cumulative": 2281
     }
   ]
 }
