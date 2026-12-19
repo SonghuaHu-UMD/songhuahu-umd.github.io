@@ -366,7 +366,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var labelData = data.nodes.filter(function (d) {
       if (HIDE_LABELS.has(d.name.toLowerCase())) return false;
       return d.isSelf || d.count >= 3;
-    });
+    }).sort(function (a, b) { return (b.isSelf - a.isSelf) || (b.count - a.count); });
     function labelSize(d) { return (d.isSelf ? 12 : 9.5) * labelScale; }
     var label = g.append('g').selectAll('text').data(labelData).join('text')
       .text(function (d) { return d.name; })
@@ -377,7 +377,55 @@ document.addEventListener('DOMContentLoaded', function () {
       .style('pointer-events', 'none')
       .style('font-family', "'Segoe UI', 'Helvetica Neue', Arial, sans-serif");
 
-    label.each(function (d) { d.labelHalf = this.getComputedTextLength() / 2; });
+    label.each(function (d) {
+      d.halfW = this.getComputedTextLength() / 2;
+      d.halfH = d.isSelf ? 7 : 5.5;
+      d.slot = 0;
+    });
+
+    /* Names keep out of each other's way. Each has twelve spots around its dot, as
+       [sideways, up or down] with the customary one, centred underneath, first; on every
+       tick it takes the one that covers least. Another name costs far more than a dot, and
+       a named dot more than an anonymous one. Leaving the present spot costs a little too,
+       or names would flicker between two that are equally good. */
+    var SLOTS = [[0, 1], [0, -1], [1, 0], [-1, 0], [0.5, 1], [-0.5, 1], [0.5, -1], [-0.5, -1],
+                 [1, 1], [-1, 1], [1, -1], [-1, -1]];
+    function slotOffset(d, s) {
+      var r = radius(d), hw = d.halfW * labelScale, hh = d.halfH * labelScale, gap = 2.2 * labelScale;
+      if (!s[1]) return [s[0] * (r + gap + hw), 0];
+      if (Math.abs(s[0]) === 1) return [s[0] * (hw + r * 0.4), s[1] * (r * 0.75 + hh)];
+      return [s[0] * hw, s[1] * (r + gap + hh)];
+    }
+    /* Shared area of two boxes given by centre and half size. */
+    function overlap(x1, y1, w1, h1, x2, y2, w2, h2) {
+      var dx = w1 + w2 - Math.abs(x1 - x2), dy = h1 + h2 - Math.abs(y1 - y2);
+      return dx > 0 && dy > 0 ? Math.min(dx, 2 * w1, 2 * w2) * Math.min(dy, 2 * h1, 2 * h2) : 0;
+    }
+    function placeLabels() {
+      var unit = labelScale * labelScale;
+      labelData.forEach(function (d) {
+        var hw = d.halfW * labelScale, hh = d.halfH * labelScale, best = Infinity, pick = 0;
+        SLOTS.forEach(function (s, i) {
+          var o = slotOffset(d, s), x = d.x + o[0], y = d.y + o[1];
+          var cost = (i * 1.5 + (i === d.slot ? 0 : 20)) * unit;
+          labelData.forEach(function (e) {
+            if (e !== d) cost += 60 * overlap(x, y, hw, hh, e.x + e.toX, e.y + e.toY, (e.halfW + 1) * labelScale, e.halfH * labelScale);
+          });
+          data.nodes.forEach(function (e) {
+            var r = radius(e);
+            if (e !== d) cost += (e.halfW ? 4 : 1) * overlap(x, y, hw, hh, e.x, e.y, r, r);
+          });
+          if (cost < best) { best = cost; pick = i; }
+        });
+        d.slot = pick;
+        var to = slotOffset(d, SLOTS[pick]);
+        d.toX = to[0]; d.toY = to[1];
+      });
+    }
+    labelData.forEach(function (d) {
+      var o = slotOffset(d, SLOTS[0]);
+      d.toX = d.offX = o[0]; d.toY = d.offY = o[1];
+    });
 
     /* Keeps the whole graph in view while it settles: the layout's natural size has
        nothing to do with the size of the box, and on a phone a third of it, names
@@ -387,10 +435,14 @@ document.addEventListener('DOMContentLoaded', function () {
     function fit() {
       var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       data.nodes.forEach(function (d) {
-        var r = radius(d), half = Math.max(r, (d.labelHalf || 0) * labelScale);
-        x0 = Math.min(x0, d.x - half); x1 = Math.max(x1, d.x + half);
-        y0 = Math.min(y0, d.y - r);
-        y1 = Math.max(y1, d.y + r + (d.labelHalf ? 15 * labelScale : 0));
+        var r = radius(d);
+        x0 = Math.min(x0, d.x - r); x1 = Math.max(x1, d.x + r);
+        y0 = Math.min(y0, d.y - r); y1 = Math.max(y1, d.y + r);
+      });
+      labelData.forEach(function (d) {
+        var x = d.x + d.offX, y = d.y + d.offY, hw = d.halfW * labelScale, hh = (d.halfH + 1.5) * labelScale;
+        x0 = Math.min(x0, x - hw); x1 = Math.max(x1, x + hw);
+        y0 = Math.min(y0, y - hh); y1 = Math.max(y1, y + hh);
       });
       var k = Math.min(1.4, (w - 2 * PAD) / (x1 - x0), (h - TOP - PAD) / (y1 - y0));
       labelScale = 1 / k;
@@ -400,14 +452,22 @@ document.addEventListener('DOMContentLoaded', function () {
         .scale(k);
     }
 
-    sim.on('tick', function () {
+    /* ease: how much of the way to its chosen spot a name moves in this frame. */
+    function draw(ease) {
+      labelData.forEach(function (d) {
+        d.offX += (d.toX - d.offX) * ease;
+        d.offY += (d.toY - d.offY) * ease;
+      });
       link.attr('x1', function (d) { return d.source.x; }).attr('y1', function (d) { return d.source.y; })
           .attr('x2', function (d) { return d.target.x; }).attr('y2', function (d) { return d.target.y; });
       node.attr('cx', function (d) { return d.x; }).attr('cy', function (d) { return d.y; });
-      label.attr('x', function (d) { return d.x; })
-           .attr('y', function (d) { return d.y + radius(d) + (d.isSelf ? 14 : 11) * labelScale; });
+      /* y is the baseline, a third of the type size below the middle of the letters. */
+      label.attr('x', function (d) { return d.x + d.offX; })
+           .attr('y', function (d) { return d.y + d.offY + labelSize(d) * 0.35; });
       if (autoFit) svg.call(zoom.transform, fit());
-    });
+    }
+    sim.on('tick', function () { placeLabels(); draw(0.2); })
+       .on('end', function () { draw(1); });
 
     /* The page keeps its own scrolling: a bare wheel or a one-finger swipe passes
        through, Ctrl/Cmd + wheel (what a trackpad pinch sends) or two fingers zoom. */
