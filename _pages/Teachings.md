@@ -2,6 +2,8 @@
 layout: archive
 title: ""
 permalink: /Teachings/
+seo_title: "Teaching"
+description: "Courses taught by Songhua Hu at City University of Hong Kong and earlier teaching experience."
 author_profile: true
 ---
 
@@ -16,10 +18,10 @@ author_profile: true
 
 <div class="lang-en" markdown="1">
 <span style="color: #2c3e50; font-weight: bold;">City University of Hong Kong, HK</span>
-* <span style="color: #e67e22;">CA2123</span>: Engineering Methods, Fall 2025 <span style="color: #7f8c8d;">(Class size: 77)</span> - Instructor; Course Leader; Examiner.
-* <span style="color: #e67e22;">CA5236</span>: Transportation and Land Planning, Fall 2025 <span style="color: #7f8c8d;">(Class size: 213)</span> - Instructor; Course Leader; Examiner.
-* <span style="color: #e67e22;">CA2066</span>: Professionals and Society, Spring 2026 <span style="color: #7f8c8d;">(Class size: 124)</span> - Instructor; Examiner.
-* <span style="color: #e67e22;">CA2348</span>: Sustainable Environment, Spring 2026 <span style="color: #7f8c8d;">(Class size: 31)</span> - Instructor; Examiner.
+* <span style="color: #e67e22;">CA2123</span>: Engineering Methods, Fall 2025 <span style="color: #7f8c8d;">(Class size: 77)</span>
+* <span style="color: #e67e22;">CA5236</span>: Transportation and Land Planning, Fall 2025 <span style="color: #7f8c8d;">(Class size: 213)</span>
+* <span style="color: #e67e22;">CA2066</span>: Professionals and Society, Spring 2026 <span style="color: #7f8c8d;">(Class size: 124)</span>
+* <span style="color: #e67e22;">CA2348</span>: Sustainable Environment, Spring 2026 <span style="color: #7f8c8d;">(Class size: 31)</span>
 
 <span style="color: #2c3e50; font-weight: bold;">University of South Florida, Tampa, FL, USA</span>
 * <span style="color: #e67e22;">URP 6201</span>: Quantitative Analysis in Urban and Regional Planning, Spring 2025 - Guest Lecturer.
@@ -37,10 +39,10 @@ author_profile: true
 
 <div class="lang-zh" markdown="1">
 <span style="color: #2c3e50; font-weight: bold;">香港城市大学（中国香港）</span>
-* <span style="color: #e67e22;">CA2123</span>：工程方法，2025 年秋 <span style="color: #7f8c8d;">（选课人数：77）</span> - 主讲教师；课程负责人；考核负责人。
-* <span style="color: #e67e22;">CA5236</span>：交通与土地利用规划，2025 年秋 <span style="color: #7f8c8d;">（选课人数：213）</span> - 主讲教师；课程负责人；考核负责人。
-* <span style="color: #e67e22;">CA2066</span>：专业人士与社会，2026 年春 <span style="color: #7f8c8d;">（选课人数：124）</span> - 主讲教师；考核负责人。
-* <span style="color: #e67e22;">CA2348</span>：可持续环境，2026 年春 <span style="color: #7f8c8d;">（选课人数：31）</span> - 主讲教师；考核负责人。
+* <span style="color: #e67e22;">CA2123</span>：工程方法，2025 年秋 <span style="color: #7f8c8d;">（选课人数：77）</span>
+* <span style="color: #e67e22;">CA5236</span>：交通与土地利用规划，2025 年秋 <span style="color: #7f8c8d;">（选课人数：213）</span>
+* <span style="color: #e67e22;">CA2066</span>：专业人士与社会，2026 年春 <span style="color: #7f8c8d;">（选课人数：124）</span>
+* <span style="color: #e67e22;">CA2348</span>：可持续环境，2026 年春 <span style="color: #7f8c8d;">（选课人数：31）</span>
 
 <span style="color: #2c3e50; font-weight: bold;">南佛罗里达大学（美国佛罗里达州坦帕）</span>
 * <span style="color: #e67e22;">URP 6201</span>：城市与区域规划中的定量分析，2025 年春 - 客座讲师。

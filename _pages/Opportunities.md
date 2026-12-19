@@ -2,6 +2,8 @@
 layout: archive
 title: ""
 permalink: /Opportunities/
+seo_title: "Opportunities"
+description: "Ph.D. and research assistant openings with Songhua Hu at City University of Hong Kong."
 author_profile: true
 ---
 
@@ -34,7 +36,6 @@ author_profile: true
 <div class="lang-en" markdown="1">
 **Current openings:**
 * <span style="color: #c0392b;">**2 fully-funded Ph.D. slots**</span> for **Summer/Fall 2027** admission.
-* <span style="color: #c0392b;">**1 Postdoc position**</span> focused on **multi-system resilience, human mobility, and network science**.
 * <span style="color: #c0392b;">**Research Assistants**</span> focused on **large language models and data-driven traffic simulation**.
 
 Students with backgrounds in **data science, computer science, operations research, transportation, geography, or related fields** are welcome to apply.
@@ -43,7 +44,7 @@ To apply, please send your CV, Transcript, and Research Statement to <span style
 
 **Ph.D. Funding Options:**
 
-* <span style="color: #27ae60;">**Self-funded Ph.D.**</span>: RA (research assistantship) will be provided.
+* <span style="color: #27ae60;">**Self-funded Ph.D.**</span>: RA (research assistantship) may be provided, subject to conditions.
 * <span style="color: #27ae60;">**Regular Ph.D. Scholarship**</span>: Full doctoral scholarship (~<span style="color: #e67e22;">**HK$19,600/month**</span>).
 * <span style="color: #27ae60;">**Presidential PhD Scholarship**</span>: Two tiers, based on your undergraduate institution.
   * <span style="color: #e67e22;">**Tier 1**</span> — **QS/THE Top-10 / Tsinghua or Peking University**: monthly stipend **higher than HKPFS**, plus full tuition coverage and an accommodation allowance.
@@ -57,7 +58,6 @@ To apply, please send your CV, Transcript, and Research Statement to <span style
 <div class="lang-zh" markdown="1">
 **当前重点招聘：**
 * <span style="color: #c0392b;">**2 名 2027 年 Summer/Fall 入学的全奖博士生**</span>
-* <span style="color: #c0392b;">**1 名博士后**</span>，研究方向为 **multi-system resilience、human mobility 与 network science**
 * <span style="color: #c0392b;">**研究助理（RA）**</span>，研究方向为 **大语言模型与数据驱动的交通仿真**
 
 欢迎数据科学、计算机、运筹学、交通、地理等相关背景的学生申请。
@@ -66,7 +66,7 @@ To apply, please send your CV, Transcript, and Research Statement to <span style
 
 **博士奖学金类型：**
 
-* <span style="color: #27ae60;">**自费博士生**</span>：提供研究助理（RA）津贴。
+* <span style="color: #27ae60;">**自费博士生**</span>：有条件地提供研究助理（RA）津贴。
 * <span style="color: #27ae60;">**常规入学博士生**</span>：提供全额博士奖学金（约<span style="color: #e67e22;">**19,600港元/月**</span>）。
 * <span style="color: #27ae60;">**校长奖学金**</span>：按本科就读院校分两档。
   * <span style="color: #e67e22;">**第一档**</span>——**QS/THE 前10 / 清华、北大**：月津贴**高于香港博士奖学金（HKPFS）**，全额学费资助，另提供住宿津贴。
