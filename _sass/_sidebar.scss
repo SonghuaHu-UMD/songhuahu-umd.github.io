@@ -218,6 +218,25 @@
 
   li {
     white-space: nowrap;
+
+    /* Between these two widths the column is narrower than the longest line, which
+       ran on into the page text. Wrapped lines hang level with the text, not the icon. */
+    @include breakpoint($large) {
+      white-space: normal;
+      padding-left: 1.5em;
+      text-indent: -1.5em;
+
+      /* text-indent is inherited, and would shift the glyph inside its own box */
+      i {
+        text-indent: 0;
+      }
+    }
+
+    @include breakpoint($x-large) {
+      white-space: nowrap;
+      padding-left: 0;
+      text-indent: 0;
+    }
   }
 
   a {

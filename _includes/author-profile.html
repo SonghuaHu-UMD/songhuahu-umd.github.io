@@ -331,7 +331,11 @@
          `display` would be useless -- the holder starts with [hidden] -- so the
          stylesheet exposes --map-enabled, which still computes on hidden elements
          and keeps the breakpoint defined in exactly one place. */
-      if (getComputedStyle(holder).getPropertyValue('--map-enabled').trim() === '0') return;
+      if (getComputedStyle(holder).getPropertyValue('--map-enabled').trim() === '0') {
+        /* Narrow now is not narrow for good: look again when the window changes size. */
+        window.addEventListener('resize', maybeStart, { once: true });
+        return;
+      }
       if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 3000 });
       else setTimeout(start, 400);
     }
