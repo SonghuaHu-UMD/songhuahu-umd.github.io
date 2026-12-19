@@ -194,7 +194,8 @@
         }
         if (rest <= 0) continue;
         var dot = { lon: p.lon, lat: p.lat, count: rest, head: p.label + ' · ' + p.count };
-        if (rest < p.count) dot.sub = t(rest + ' elsewhere in the country', '该国其他地区 ' + rest);
+        /* A count, not a sentence: the wording is picked on hover, so it follows the language switch. */
+        if (rest < p.count) dot.elsewhere = rest;
         /* Nothing placed at all: name the largest few in text, the way this used to. */
         else if (regions.length) dot.sub = regions.slice(0, 4).map(function (x) { return x.name + ' ' + x.count; }).join(' · ');
         dots.push(dot);
@@ -298,10 +299,11 @@
         var head = document.createElement('div');
         head.textContent = hit.head;
         tip.appendChild(head);
-        if (hit.sub) {
+        var subText = hit.elsewhere ? t(hit.elsewhere + ' elsewhere in the country', '该国其他地区 ' + hit.elsewhere) : hit.sub;
+        if (subText) {
           var sub = document.createElement('div');
           sub.className = 'author__map-tip-sub';
-          sub.textContent = hit.sub;
+          sub.textContent = subText;
           tip.appendChild(sub);
         }
         tip.style.opacity = 1;

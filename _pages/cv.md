@@ -1,6 +1,8 @@
 ---
 layout: archive
 permalink: /cv/
+seo_title: "CV"
+description: "Curriculum vitae of Songhua Hu, Assistant Professor at City University of Hong Kong."
 author_profile: true
 ---
 

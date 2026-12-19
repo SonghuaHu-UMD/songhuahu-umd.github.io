@@ -2,6 +2,8 @@
 layout: archive
 title: ""
 permalink: /Team/
+seo_title: "Team"
+description: "The Mobility Sensing and Computing Lab (MSCL) led by Songhua Hu at City University of Hong Kong."
 author_profile: true
 ---
 

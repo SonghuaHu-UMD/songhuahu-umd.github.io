@@ -1,5 +1,5 @@
 ---
 permalink: /Miscell/
 sitemap: false
-redirect_to: /research/#miscellaneous
+redirect_to: /research/#beyond
 ---

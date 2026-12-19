@@ -3,6 +3,7 @@ layout: archive
 permalink: /
 title: ""
 excerpt: "About me"
+description: "Songhua Hu is an Assistant Professor of Transportation Engineering at City University of Hong Kong, using spatiotemporal data mining, network science, and AI to advance smart, sustainable, and resilient mobility."
 author_profile: true
 redirect_from:
 
@@ -162,7 +163,12 @@ Research Topics
 #coauthor-network text { user-select: none; }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+{% comment %}
+  Vendored for the same reason as count.js: readers in mainland China cannot count on
+  jsDelivr. An unmodified dist/d3.min.js from the d3 npm package; to update it, copy the
+  new file over and change the version here.
+{% endcomment %}
+<script defer src="{{ site.baseurl }}/assets/js/d3.min.js?v=7.9.2"></script>
 
 {% comment %} Second half of the hidden Research Topics panel -- see the note above. {% endcomment %}
 {% comment %}
@@ -267,9 +273,16 @@ Research Topics
 {% endcomment %}
 
 <script>
-(function () {
+/* DOMContentLoaded is what waits for the deferred d3 above. */
+document.addEventListener('DOMContentLoaded', function () {
   var container = document.getElementById('coauthor-network');
-  if (!container || !window.d3) return;
+  if (!container) return;
+
+  function fail(reason) {
+    container.innerHTML = '<div style="padding: 1em; color: #c0392b;"><span class="lang-en">Network failed to load: </span><span class="lang-zh">合作者网络加载失败：</span></div>';
+    container.firstChild.appendChild(document.createTextNode(reason));
+  }
+  if (!window.d3) return fail('d3.min.js');
 
   fetch('/assets/coauthor_network.json').then(function (r) { return r.json(); }).then(function (data) {
     container.innerHTML = '';
@@ -295,10 +308,12 @@ Research Topics
 
     /* Written by script, so out of reach of the stylesheet: picked at call time
        instead. The tooltip is rebuilt on every hover, so it needs no redraw on a
-       language switch -- the error message below is a one-off and does. */
+       language switch. */
     function t(en, zh) {
       return document.documentElement.getAttribute('data-lang') === 'zh' ? zh : en;
     }
+
+    var autoFit = true, labelScale = 1;
 
     var tooltip = d3.select('body').append('div').attr('class', 'cn-tooltip');
 
@@ -308,11 +323,15 @@ Research Topics
 
     var g = svg.append('g');
 
+    /* On a phone the legend becomes a row across the top, and the graph is pulled in
+       equally from both sides because the canvas is no longer wider than it is tall. */
+    var narrow = w < 600;
+
     var sim = d3.forceSimulation(data.nodes)
       .force('link', d3.forceLink(data.links).id(function (d) { return d.id; })
         .distance(function (l) { return 60 / Math.sqrt(l.weight); }).strength(0.35))
       .force('charge', d3.forceManyBody().strength(-210))
-      .force('x', d3.forceX(w / 2).strength(0.07))
+      .force('x', d3.forceX(w / 2).strength(narrow ? 0.13 : 0.07))
       .force('y', d3.forceY(h / 2).strength(0.13))
       .force('collide', d3.forceCollide().radius(function (d) { return radius(d) + 4; }));
 
@@ -331,8 +350,10 @@ Research Topics
         tooltip.style('left', (e.pageX + 12) + 'px').style('top', (e.pageY + 12) + 'px');
       })
       .on('mouseout', function () { tooltip.style('opacity', 0); })
-      .call(d3.drag()
-        .on('start', function (e) { if (!e.active) sim.alphaTarget(0.3).restart(); e.subject.fx = e.subject.x; e.subject.fy = e.subject.y; })
+      /* Mouse only: on a touch screen a finger landing on a node is nearly always
+         scrolling the page. Tapping a node still brings up its tooltip. */
+      .call(d3.drag().touchable(false)
+        .on('start', function (e) { autoFit = false; if (!e.active) sim.alphaTarget(0.3).restart(); e.subject.fx = e.subject.x; e.subject.fy = e.subject.y; })
         .on('drag', function (e) { e.subject.fx = e.x; e.subject.fy = e.y; })
         .on('end', function (e) { if (!e.active) sim.alphaTarget(0); e.subject.fx = null; e.subject.fy = null; }));
 
@@ -341,39 +362,79 @@ Research Topics
       if (HIDE_LABELS.has(d.name.toLowerCase())) return false;
       return d.isSelf || d.count >= 3;
     });
+    function labelSize(d) { return (d.isSelf ? 12 : 9.5) * labelScale; }
     var label = g.append('g').selectAll('text').data(labelData).join('text')
       .text(function (d) { return d.name; })
       .attr('text-anchor', 'middle')
-      .attr('font-size', function (d) { return d.isSelf ? 12 : 9.5; })
+      .attr('font-size', labelSize)
       .attr('font-weight', function (d) { return d.isSelf ? 700 : 500; })
       .attr('fill', '#2c3e50')
       .style('pointer-events', 'none')
       .style('font-family', "'Segoe UI', 'Helvetica Neue', Arial, sans-serif");
+
+    label.each(function (d) { d.labelHalf = this.getComputedTextLength() / 2; });
+
+    /* Keeps the whole graph in view while it settles: the layout's natural size has
+       nothing to do with the size of the box, and on a phone a third of it, names
+       included, used to land outside. Labels are scaled back up by the same factor so
+       they stay readable. The first zoom or drag hands control to the reader. */
+    var PAD = 6, TOP = narrow ? 22 : PAD;
+    function fit() {
+      var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      data.nodes.forEach(function (d) {
+        var r = radius(d), half = Math.max(r, (d.labelHalf || 0) * labelScale);
+        x0 = Math.min(x0, d.x - half); x1 = Math.max(x1, d.x + half);
+        y0 = Math.min(y0, d.y - r);
+        y1 = Math.max(y1, d.y + r + (d.labelHalf ? 15 * labelScale : 0));
+      });
+      var k = Math.min(1, (w - 2 * PAD) / (x1 - x0), (h - TOP - PAD) / (y1 - y0));
+      labelScale = 1 / k;
+      label.attr('font-size', labelSize);
+      return d3.zoomIdentity
+        .translate(w / 2 - k * (x0 + x1) / 2, (TOP + h - PAD) / 2 - k * (y0 + y1) / 2)
+        .scale(k);
+    }
 
     sim.on('tick', function () {
       link.attr('x1', function (d) { return d.source.x; }).attr('y1', function (d) { return d.source.y; })
           .attr('x2', function (d) { return d.target.x; }).attr('y2', function (d) { return d.target.y; });
       node.attr('cx', function (d) { return d.x; }).attr('cy', function (d) { return d.y; });
       label.attr('x', function (d) { return d.x; })
-           .attr('y', function (d) { return d.y + radius(d) + (d.isSelf ? 14 : 11); });
+           .attr('y', function (d) { return d.y + radius(d) + (d.isSelf ? 14 : 11) * labelScale; });
+      if (autoFit) svg.call(zoom.transform, fit());
     });
 
-    svg.call(d3.zoom().scaleExtent([0.4, 4]).on('zoom', function (e) { g.attr('transform', e.transform); }));
+    /* The page keeps its own scrolling: a bare wheel or a one-finger swipe passes
+       through, Ctrl/Cmd + wheel (what a trackpad pinch sends) or two fingers zoom. */
+    var zoom = d3.zoom().scaleExtent([0.3, 4])
+      .filter(function (e) {
+        if (e.type === 'wheel') return e.ctrlKey || e.metaKey;
+        if (e.touches) return e.touches.length > 1;
+        return !e.ctrlKey && !e.button;
+      })
+      .on('zoom', function (e) {
+        if (e.sourceEvent) autoFit = false;
+        g.attr('transform', e.transform);
+      });
+    svg.call(zoom).style('touch-action', 'pan-y');
 
-    /* Legend for institution colors (top-right corner, fixed position inside SVG, ignored by zoom). */
+    /* Legend for institution colors (top-right corner, or a centred row on a narrow screen;
+       fixed position inside SVG, ignored by zoom). */
     var legendItems = ['UMD', 'MIT', 'USF', 'Tongji', 'Villanova', 'Other'];
     var legend = svg.append('g').attr('transform', 'translate(' + (w - 78) + ',6)');
+    var rowX = 0;
     legendItems.forEach(function (key, i) {
       var row = legend.append('g').attr('transform', 'translate(0,' + (i * 13) + ')');
       row.append('circle').attr('cx', 5).attr('cy', 5).attr('r', 4).attr('fill', INST_COLORS[key]);
       row.append('text').attr('x', 13).attr('y', 8).attr('font-size', 9.5).attr('fill', '#444').text(key);
+      if (narrow) {
+        row.attr('transform', 'translate(' + rowX + ',0)');
+        rowX += 13 + row.select('text').node().getComputedTextLength() + 8;
+      }
     });
-  }).catch(function (err) {
-    container.innerHTML = '<div style="padding: 1em; color: #c0392b;">' +
-      (document.documentElement.getAttribute('data-lang') === 'zh' ? '合作者网络加载失败：' : 'Network failed to load: ') +
-      err.message + '</div>';
-  });
-})();
+    if (narrow) legend.attr('transform', 'translate(' + (w - rowX + 8) / 2 + ',2)');
+  }).catch(function (err) { fail(err.message); });
+});
 </script>
 
 

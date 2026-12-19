@@ -3,6 +3,7 @@ layout: archive
 title: "Research"
 title_zh: "研究"
 permalink: /research/
+description: "Research by Songhua Hu on human mobility, urban resilience, sustainable transport, and public health."
 author_profile: true
 ---
 

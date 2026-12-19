@@ -3,6 +3,7 @@ layout: archive
 title: "Mobility as a service (MaaS) and shared mobility"
 title_zh: "出行即服务（MaaS）与共享出行"
 permalink: /Shared Mobility/
+description: "Research by Songhua Hu on shared mobility and mobility as a service (MaaS)."
 author_profile: true
 ---
 
@@ -29,7 +30,7 @@ funded by USDOE and USDOT, to provide green travel options and personalized ince
 该项目由美国能源部与美国交通部资助，为真实出行者提供绿色出行方案与个性化激励。
 </div>
 
-<iframe src="/images/Bikeshare_Heatmap.html" height="500" width="950" loading="lazy" title="Bikeshare heatmap"></iframe>
+<iframe src="/images/Bikeshare_Heatmap.html" height="500" style="width: 100%; max-width: 950px;" loading="lazy" title="Bikeshare heatmap"></iframe>
 
 ## <span class="lang-en">Related Publications</span><span class="lang-zh">相关论文</span>
 

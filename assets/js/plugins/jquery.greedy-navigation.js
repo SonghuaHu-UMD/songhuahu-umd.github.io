@@ -3,6 +3,11 @@
 *
 * http://codepen.io/lukejacksonn/pen/PwmwWV
 *
+* Unlike the original, every call starts over from the fully unfolded list instead
+* of moving one link and remembering the width it was folded at. A resize is often a
+* single event -- maximising a window, rotating a phone -- so one link per call left
+* the rest stranded in the dropdown, and the remembered widths were wrong as soon as
+* the language switch changed the labels.
 */
 
 var $nav = $('#site-nav');
@@ -10,51 +15,33 @@ var $btn = $('#site-nav button');
 var $vlinks = $('#site-nav .visible-links');
 var $hlinks = $('#site-nav .hidden-links');
 
-var breaks = [];
-
 function updateNav() {
 
-  var availableSpace = $btn.hasClass('hidden') ? $nav.width() : $nav.width() - $btn.width() - 30;
+  // Unfold everything, then fold back only what does not fit
+  $vlinks.append($hlinks.children());
+  $btn.addClass('hidden');
 
-  // The visible list is overflowing the nav
-  if($vlinks.width() > availableSpace) {
+  if($vlinks.width() > $nav.width()) {
 
-    // Record the width of the list
-    breaks.push($vlinks.width());
+    $btn.removeClass('hidden');
+    var availableSpace = $nav.width() - $btn.width() - 30;
 
-    // Move item to the hidden list
-    $vlinks.children().last().prependTo($hlinks);
-
-    // Show the dropdown btn
-    if($btn.hasClass('hidden')) {
-      $btn.removeClass('hidden');
+    // The site title (first item) never folds: it is what gives the bar its height,
+    // and the dropdown button is as tall as the bar, so folding it on a small phone
+    // collapsed both to nothing and left no navigation at all.
+    while($vlinks.children().length > 1 && $vlinks.width() > availableSpace) {
+      $vlinks.children().last().prependTo($hlinks);
     }
 
-  // The visible list is not overflowing
   } else {
 
-    // There is space for another item in the nav
-    if(availableSpace > breaks[breaks.length-1]) {
+    $hlinks.addClass('hidden');
+    $btn.removeClass('close');
 
-      // Move the item to the visible list
-      $hlinks.children().first().appendTo($vlinks);
-      breaks.pop();
-    }
-
-    // Hide the dropdown btn if hidden list is empty
-    if(breaks.length < 1) {
-      $btn.addClass('hidden');
-      $hlinks.addClass('hidden');
-    }
   }
 
   // Keep counter updated
-  $btn.attr("count", breaks.length);
-
-  // Recur if the visible list is still overflowing the nav
-  if($vlinks.width() > availableSpace) {
-    updateNav();
-  }
+  $btn.attr("count", $hlinks.children().length);
 
 }
 

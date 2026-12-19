@@ -26,6 +26,9 @@ $(document).ready(function(){
   // init sticky sidebar
   $(".sticky").Stickyfill();
 
+  // Whether the link list is currently folded behind the Follow button
+  var urlsFolded = false;
+
   var stickySideBar = function(){
     var show = $(".author__urls-wrapper button").length === 0 ? $(window).width() > 1024 : !$(".author__urls-wrapper button").is(":visible");
     // console.log("has button: " + $(".author__urls-wrapper button").length === 0);
@@ -37,10 +40,14 @@ $(document).ready(function(){
       Stickyfill.rebuild();
       Stickyfill.init();
       $(".author__urls").show();
-    } else {
-      // unfix
+      urlsFolded = false;
+    } else if (!urlsFolded) {
+      // unfix. Only on the way in: a phone fires resize whenever its address bar
+      // slides away, and hiding on each one shut the list the reader had just opened.
       Stickyfill.stop();
       $(".author__urls").hide();
+      $(".author__urls-wrapper button").removeClass("open");
+      urlsFolded = true;
     }
   };
 
