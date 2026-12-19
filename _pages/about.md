@@ -323,16 +323,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var g = svg.append('g');
 
-    /* On a phone the legend becomes a row across the top, and the graph is pulled in
-       equally from both sides because the canvas is no longer wider than it is tall. */
+    /* On a phone the legend becomes a row across the top. */
     var narrow = w < 600;
+
+    /* Left alone the layout comes out round, which in a box this wide leaves both sides
+       empty. The wider the box, the looser the pull towards its middle and the firmer the
+       pull towards its horizontal axis; a phone's near-square box gets the same of each.
+       The exponents were picked by trying them against several months of this data. */
+    var aspect = Math.max(1, w / h);
 
     var sim = d3.forceSimulation(data.nodes)
       .force('link', d3.forceLink(data.links).id(function (d) { return d.id; })
         .distance(function (l) { return 60 / Math.sqrt(l.weight); }).strength(0.35))
       .force('charge', d3.forceManyBody().strength(-210))
-      .force('x', d3.forceX(w / 2).strength(narrow ? 0.13 : 0.07))
-      .force('y', d3.forceY(h / 2).strength(0.13))
+      .force('x', d3.forceX(w / 2).strength(0.13 / Math.pow(aspect, 2)))
+      .force('y', d3.forceY(h / 2).strength(0.13 * Math.pow(aspect, 1.25)))
       .force('collide', d3.forceCollide().radius(function (d) { return radius(d) + 4; }));
 
     var link = g.append('g').attr('stroke', '#cbd5dc').attr('fill', 'none')
@@ -376,8 +381,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* Keeps the whole graph in view while it settles: the layout's natural size has
        nothing to do with the size of the box, and on a phone a third of it, names
-       included, used to land outside. Labels are scaled back up by the same factor so
-       they stay readable. The first zoom or drag hands control to the reader. */
+       included, used to land outside. Labels are scaled back by the same factor so
+       they keep one readable size. The first zoom or drag hands control to the reader. */
     var PAD = 6, TOP = narrow ? 22 : PAD;
     function fit() {
       var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -387,7 +392,7 @@ document.addEventListener('DOMContentLoaded', function () {
         y0 = Math.min(y0, d.y - r);
         y1 = Math.max(y1, d.y + r + (d.labelHalf ? 15 * labelScale : 0));
       });
-      var k = Math.min(1, (w - 2 * PAD) / (x1 - x0), (h - TOP - PAD) / (y1 - y0));
+      var k = Math.min(1.4, (w - 2 * PAD) / (x1 - x0), (h - TOP - PAD) / (y1 - y0));
       labelScale = 1 / k;
       label.attr('font-size', labelSize);
       return d3.zoomIdentity
