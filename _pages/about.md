@@ -352,7 +352,9 @@ document.addEventListener('DOMContentLoaded', function () {
         tooltip.style('opacity', 1).html('<strong>' + d.name + '</strong> &middot; ' + t(d.count + ' paper' + (d.count > 1 ? 's' : ''), d.count + ' 篇合作论文'));
       })
       .on('mousemove', function (e) {
-        tooltip.style('left', (e.pageX + 12) + 'px').style('top', (e.pageY + 12) + 'px');
+        /* Held inside the window: beside a phone's right edge the name would run off it. */
+        var room = window.scrollX + document.documentElement.clientWidth - tooltip.node().offsetWidth - 6;
+        tooltip.style('left', Math.max(6, Math.min(e.pageX + 12, room)) + 'px').style('top', (e.pageY + 12) + 'px');
       })
       .on('mouseout', function () { tooltip.style('opacity', 0); })
       /* Mouse only: on a touch screen a finger landing on a node is nearly always
@@ -363,9 +365,11 @@ document.addEventListener('DOMContentLoaded', function () {
         .on('end', function (e) { if (!e.active) sim.alphaTarget(0); e.subject.fx = null; e.subject.fy = null; }));
 
     var HIDE_LABELS = new Set(['yingrui zhao', 'yuan jiang']);
+    /* A phone has room for fewer names; tapping any dot still brings up whose it is. */
+    var minPapers = narrow ? 4 : 3;
     var labelData = data.nodes.filter(function (d) {
       if (HIDE_LABELS.has(d.name.toLowerCase())) return false;
-      return d.isSelf || d.count >= 3;
+      return d.isSelf || d.count >= minPapers;
     }).sort(function (a, b) { return (b.isSelf - a.isSelf) || (b.count - a.count); });
     function labelSize(d) { return (d.isSelf ? 12 : 9.5) * labelScale; }
     var label = g.append('g').selectAll('text').data(labelData).join('text')
