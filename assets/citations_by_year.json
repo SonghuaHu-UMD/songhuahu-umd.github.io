@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-21",
-  "total_citations": 2303,
+  "generated": "2026-12-28",
+  "total_citations": 2314,
   "total_works": 46,
   "h_index": 22,
-  "i10_index": 32,
+  "i10_index": 33,
   "by_year": [
     {
       "year": 2019,
@@ -42,8 +42,8 @@
     },
     {
       "year": 2026,
-      "annual": 356,
-      "cumulative": 2301
+      "annual": 367,
+      "cumulative": 2312
     }
   ]
 }
